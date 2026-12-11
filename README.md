@@ -49,7 +49,7 @@ langgraph-research-agent/
 ### 1. Open the project folder and activate the virtual environment
 
 ```powershell
-cd your-path\langgraph-research-agent
+cd your_path\langgraph-research-agent
 .\.venv\Scripts\Activate.bat
 ```
 
