@@ -1,4 +1,4 @@
-# LangGraph Stateful Research Agent
+# LangGraph Research Agent
 
 A beginner-friendly, modular AI research agent built with **Python**, **LangGraph**, and **Google Gemini** (`langchain-google-genai`). It demonstrates multi-step reasoning, tool calling, multi-turn state persistence, source citations, and graceful error recovery.
 
