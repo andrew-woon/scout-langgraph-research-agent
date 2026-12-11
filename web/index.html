@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scout — LangGraph Research Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --text: #3b3e41;
+      --muted: #a3a2a4;
+      --blue: #87b3d2;
+      --blue-mid: #7ca8c6;
+      --blue-deep: #547293;
+      --blue-soft: #e8f3fb;
+      --line: #efefef;
+      --nav: #f3f4f6;
+      --yellow: #fbf6d4;
+      --yellow-edge: #f3e7b4;
+      --amber: #a7842a;
+      --shell: #fdfdfd;
+      --shadow: 0 28px 70px rgba(84, 114, 147, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+      color: var(--text);
+      padding: 18px;
+      background:
+        radial-gradient(900px 480px at 8% 0%, rgba(255, 255, 255, 0.85), transparent 55%),
+        radial-gradient(700px 420px at 100% 100%, rgba(135, 179, 210, 0.35), transparent 50%),
+        linear-gradient(155deg, #c5dff2 0%, #e4f1fa 46%, #f5f9fc 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      height: 100%;
+      background: var(--shell);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 252px 1fr;
+      overflow: hidden;
+    }
+
+    aside {
+      border-right: 1px solid #f2f2f3;
+      padding: 18px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 14px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #d7ebf7, #8eb8d6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4caf7a;
+      border: 2px solid #fff;
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      color: #6d7175;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 12px;
+      cursor: default;
+      text-align: left;
+    }
+
+    button.nav-item { cursor: pointer; }
+    button.nav-item:hover { background: #f7f7f8; color: var(--text); }
+
+    .nav-item.active {
+      background: var(--nav);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav-ico {
+      width: 16px;
+      height: 16px;
+      display: grid;
+      place-items: center;
+      color: #8b8e91;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-ico { color: var(--text); }
+
+    .side-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .micro-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .recent-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .recent-k {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .recent-v {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .node-flow { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px; }
+
+    .node-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f4f5f6;
+      color: #8d9094;
+    }
+
+    .node-pill.active { background: var(--blue-soft); color: var(--blue-deep); }
+    .node-pill.error-active { background: #fdecec; color: #c24141; }
+
+    .plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 8px;
+    }
+
+    .plan-list li {
+      display: flex;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #5c6166;
+    }
+
+    .plan-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .source-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 4px;
+    }
+
+    .source-empty {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px 8px;
+      line-height: 1.45;
+    }
+
+    .source-item {
+      padding: 7px 8px;
+      border-radius: 10px;
+    }
+
+    .source-item:hover { background: #f6f7f8; }
+
+    .source-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .source-id {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--blue-deep);
+    }
+
+    .source-tool {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .source-item a, .source-item .source-title {
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: block;
+    }
+
+    .source-item a:hover { color: var(--blue-deep); }
+
+    .source-loc {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .session-card {
+      background: #f5f6f7;
+      border-radius: 16px;
+      padding: 12px 12px 10px;
+      margin-top: 8px;
+    }
+
+    .session-card strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .session-card p {
+      font-size: 11.5px;
+      color: #8a8e92;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .badge-stack { display: flex; flex-direction: column; gap: 6px; }
+
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+    }
+
+    .pill-sky { background: var(--blue-soft); color: var(--blue-deep); }
+    .pill-violet { background: #f3f4f6; color: #5e6368; }
+
+    .status-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-deep);
+    }
+
+    .status-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4caf7a;
+    }
+
+    .status-pulse.busy {
+      background: var(--blue-mid);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    main {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fcfcfd;
+    }
+
+    #scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 32px 120px;
+    }
+
+    .thread-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .welcome-hero { padding: 28px 8px 0; text-align: center; }
+
+    .welcome-pill {
+      display: inline-block;
+      background: #8eb6d4;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      padding: 6px 16px 8px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .welcome-hero h2 {
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      color: #c5c6c8;
+      line-height: 1.25;
+    }
+
+    .bento {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .sticky-card {
+      background: var(--yellow);
+      border: 1px solid var(--yellow-edge);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      transform: rotate(-1.4deg);
+      box-shadow: 0 10px 24px rgba(180, 150, 60, 0.08);
+    }
+
+    .sticky-card h3 {
+      font-size: 14px;
+      color: var(--amber);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .file-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .ico-blue { background: #7ca8c6; }
+    .ico-slate { background: #547293; }
+    .ico-amber { background: #e0b15a; }
+
+    .session-hero, .prompt-card, .tasks-card, .report-card {
+      background: #fff;
+      border: 1px solid #f0f0f1;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(59, 62, 65, 0.04);
+    }
+
+    .session-hero { padding: 16px; }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .session-hero h3, .prompt-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .session-hero p, .prompt-desc {
+      margin-top: 6px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #8d9094;
+    }
+
+    .prompt-card {
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .prompt-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(59, 62, 65, 0.07);
+    }
+
+    .tasks-card { grid-column: 1 / -1; padding: 8px 8px 10px; }
+
+    .tasks-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #6b7075;
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+
+    .task-row,
+    .task-row.prompt-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      box-shadow: none;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .task-row:hover,
+    .task-row.prompt-card:hover {
+      background: #f7f8f9;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-blue { background: #7ca8c6; }
+    .dot-slate { background: #547293; }
+    .dot-amber { background: #e0b15a; }
+    .dot-rose { background: #e08b8b; }
+
+    .task-name {
+      flex: 1;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .task-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+    }
+
+    .tag-mint { background: #e8f7ef; color: #2f8a5b; }
+    .tag-rose { background: #fdecec; color: #c24141; }
+    .tag-amber { background: #fbf3dc; color: #977312; }
+
+    .turn-user { display: flex; justify-content: flex-end; }
+
+    .user-bubble {
+      background: #e7f2fa;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 18px 18px 6px 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 78%;
+    }
+
+    .turn-bot { display: flex; flex-direction: column; gap: 8px; }
+
+    .thought-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-left: 4px;
+    }
+
+    .thought-sparkle { color: var(--blue-deep); font-weight: 700; }
+
+    .trace-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #5e6368;
+    }
+
+    .report-card { overflow: hidden; border-radius: 20px; }
+
+    .report-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #f4f4f5;
+    }
+
+    .report-title { font-size: 13px; font-weight: 700; }
+    .report-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .report-body {
+      padding: 16px 18px 18px;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    .report-body h3 { font-size: 15px; margin: 14px 0 8px; }
+    .report-body h3:first-child { margin-top: 0; }
+    .report-body p { margin: 8px 0; color: #4e5358; }
+    .report-body ul { margin: 8px 0; padding-left: 18px; color: #4e5358; }
+    .report-body li { margin: 5px 0; }
+    .report-body strong { color: var(--text); }
+
+    .report-body code {
+      background: #f3f4f6;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .report-body a { color: var(--blue-deep); text-decoration: none; word-break: break-all; }
+    .report-body a:hover { text-decoration: underline; }
+
+    .cite-pill {
+      display: inline-block;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+    }
+
+    .sources-block {
+      margin-top: 14px;
+      background: #f4faf7;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .sources-block-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #2f8a5b;
+      margin-bottom: 6px;
+    }
+
+    .sources-block ul { margin: 0; padding-left: 16px; font-size: 12.5px; }
+
+    .error-banner {
+      background: #fdecec;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #9f2d2d;
+      margin-bottom: 8px;
+    }
+
+    .dock-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      padding: 0 28px;
+      pointer-events: none;
+    }
+
+    .prompt-dock {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 999px;
+      padding: 8px 8px 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(59, 62, 65, 0.08);
+      pointer-events: auto;
+    }
+
+    .dock-plus {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f4f5f6;
+      color: #6d7175;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    #user-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    #user-input::placeholder { color: #b7b8ba; }
+
+    #send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #ececee;
+      color: #5c6166;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover { background: var(--blue-mid); color: #fff; }
+    #send-btn:disabled { opacity: 0.45; cursor: wait; }
+
+    @media (max-width: 980px) {
+      body { padding: 10px; }
+      .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; border-radius: 20px; }
+      aside { border-right: none; border-bottom: 1px solid #f2f2f3; max-height: 240px; }
+      .side-scroll { flex-direction: row; gap: 18px; }
+      .welcome-pill { font-size: 20px; }
+      .welcome-hero h2 { font-size: 26px; }
+      .bento { grid-template-columns: 1fr; }
+      .sticky-card { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="profile-row">
+        <div class="avatar">
+          SC
+          <span class="status-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>Scout</h1>
+          <p>Research workspace</p>
+        </div>
+      </div>
+
+      <div class="nav-item active">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+        </span>
+        Research
+      </div>
+      <button class="nav-item" id="new-thread-btn" type="button">
+        <span class="nav-ico">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0z"/></svg>
+        </span>
+        New thread
+      </button>
+
+      <div class="side-scroll">
+        <div>
+          <div class="micro-label">Today</div>
+          <div class="recent-item">
+            <span class="recent-k">Thread</span>
+            <span class="recent-v" id="st-thread">-</span>
+          </div>
+          <div class="recent-item">
+            <span class="recent-k">Topic</span>
+            <span class="recent-v" id="st-topic">None yet</span>
+          </div>
+          <div class="recent-item">
+            <span class="recent-k">Tools this turn</span>
+            <span class="recent-v" id="st-iters">0</span>
+          </div>
+          <div class="recent-item">
+            <span class="recent-k">Findings kept</span>
+            <span class="recent-v" id="st-findings">0</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="micro-label">Workflow</div>
+          <div class="node-flow" id="node-flow">
+            <span class="node-pill" data-node="planner">planner</span>
+            <span class="node-pill" data-node="researcher">researcher</span>
+            <span class="node-pill" data-node="tools">tools</span>
+            <span class="node-pill" data-node="responder">responder</span>
+            <span class="node-pill" data-node="error_handler">error</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="micro-label">Current plan</div>
+          <ul class="plan-list" id="plan-list">
+            <li><span class="plan-dot"></span><span>Waiting for your first question</span></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="micro-label">Sources <span id="st-sources-count">0</span></div>
+          <ul class="source-list" id="source-list">
+            <li class="source-empty">Sources you uncover stay pinned on this thread.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <strong id="mode-badge">Connecting...</strong>
+        <p id="search-badge">Checking tools...</p>
+        <div class="status-row">
+          <span class="status-pulse" id="status-dot"></span>
+          <span id="status-text">Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="scroll-area">
+        <div class="thread-container" id="chat-log">
+          <div class="welcome-hero" id="welcome-hero">
+            <div class="welcome-pill">Hey, I'm Scout &#128075;</div>
+            <h2>What should we research today?</h2>
+
+            <div class="bento">
+              <div class="sticky-card">
+                <h3>How a turn works</h3>
+                <div class="file-row"><span class="file-ico ico-slate">01</span> Plan the question</div>
+                <div class="file-row"><span class="file-ico ico-blue">02</span> Search docs and the web</div>
+                <div class="file-row"><span class="file-ico ico-amber">03</span> Answer with citations</div>
+              </div>
+
+              <div class="session-hero">
+                <div class="kicker">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 5.4L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.6z"/></svg>
+                  This thread
+                </div>
+                <h3>Memory stays with you</h3>
+                <p>Follow-ups reuse the topic, findings, and sources already collected. Ask Scout to summarize them instead of searching again.</p>
+              </div>
+
+              <button class="prompt-card" type="button" data-q="How does LangGraph manage state and RAG citations?">
+                <div class="kicker">Suggested research</div>
+                <div class="prompt-title">LangGraph state and citations</div>
+                <div class="prompt-desc">Local docs plus web articles, with source IDs.</div>
+              </button>
+
+              <button class="prompt-card" type="button" data-q="Compare the top speeds of Ferrari F8 and Ferrari 488 GTB">
+                <div class="kicker">Suggested research</div>
+                <div class="prompt-title">Ferrari F8 vs 488 GTB</div>
+                <div class="prompt-desc">Live facts, compared side by side.</div>
+              </button>
+
+              <div class="tasks-card">
+                <div class="tasks-head">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M8 8h5M8 16h6"/></svg>
+                  More ways to try Scout
+                  <span class="count-pill">4</span>
+                </div>
+                <button class="task-row prompt-card" type="button" data-q="Summarize the sources we collected so far.">
+                  <span class="dot dot-blue"></span>
+                  <span class="task-name">Summarize sources already on this thread</span>
+                  <span class="task-tag tag-mint">Memory</span>
+                </button>
+                <button class="task-row prompt-card" type="button" data-q="What are the latest grid battery storage trends?">
+                  <span class="dot dot-slate"></span>
+                  <span class="task-name">Grid battery storage trends</span>
+                  <span class="task-tag">Local docs</span>
+                </button>
+                <button class="task-row prompt-card" type="button" data-q="How should we evaluate an AI agent beyond answer accuracy?">
+                  <span class="dot dot-amber"></span>
+                  <span class="task-name">Evaluate an agent beyond accuracy</span>
+                  <span class="task-tag tag-amber">Local docs</span>
+                </button>
+                <button class="task-row prompt-card" type="button" data-q="simulate_error check renewable grid battery trends">
+                  <span class="dot dot-rose"></span>
+                  <span class="task-name">See a tool failure recovered cleanly</span>
+                  <span class="task-tag tag-rose">Error path</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-wrapper">
+        <form class="prompt-dock" id="chat-form">
+          <span class="dock-plus" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <input id="user-input" type="text" placeholder="Ask or search a research topic" autocomplete="off" />
+          <button id="send-btn" type="submit" aria-label="Send message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let threadId = localStorage.getItem("scout_thread_id") || "";
+    const chatLog = document.getElementById("chat-log");
+    const scrollArea = document.getElementById("scroll-area");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusText = document.getElementById("status-text");
+    const statusDot = document.getElementById("status-dot");
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInline(text) {
+      return text
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\[((?:doc|web)-[a-zA-Z0-9._:-]+(?:\s*,\s*(?:doc|web)-[a-zA-Z0-9._:-]+)*)\]/g, '<span class="cite-pill">$1</span>')
+        .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function renderMarkdown(raw) {
+      const sourceSplit = raw.split(/\n#{2,3}\s+Sources\s*\n/i);
+      const mainBody = sourceSplit[0] || "";
+      const sourcesBody = sourceSplit[1] || "";
+
+      const renderBlock = (txt) => {
+        const safe = escapeHtml(txt);
+        const lines = safe.split("\n");
+        let html = "";
+        let inList = false;
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith("### ")) {
+            if (inList) { html += "</ul>"; inList = false; }
+            html += `<h3>${formatInline(trimmed.slice(4))}</h3>`;
+          } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+            if (!inList) { html += "<ul>"; inList = true; }
+            html += `<li>${formatInline(trimmed.slice(2))}</li>`;
+          } else {
+            if (inList) { html += "</ul>"; inList = false; }
+            if (trimmed) html += `<p>${formatInline(trimmed)}</p>`;
+          }
+        }
+        if (inList) html += "</ul>";
+        return html;
+      };
+
+      let html = "";
+      if (raw.includes("### Handled Error Gracefully")) {
+        const cleaned = mainBody.replace(/###\s*Handled Error Gracefully\s*/i, "");
+        html += `<div class="error-banner"><strong>Handled Error Gracefully</strong>${renderBlock(cleaned)}</div>`;
+      } else {
+        html += renderBlock(mainBody);
+      }
+
+      if (sourcesBody.trim()) {
+        html += `<div class="sources-block"><div class="sources-block-title">Sources Cited</div>${renderBlock(sourcesBody)}</div>`;
+      }
+      return html;
+    }
+
+    function hideWelcomeIfStarted() {
+      const hero = document.getElementById("welcome-hero");
+      if (hero) hero.style.display = "none";
+    }
+
+    function appendUserTurn(text) {
+      hideWelcomeIfStarted();
+      const wrap = document.createElement("div");
+      wrap.className = "turn-user";
+      const bubble = document.createElement("div");
+      bubble.className = "user-bubble";
+      bubble.textContent = text || "(empty input)";
+      wrap.appendChild(bubble);
+      chatLog.appendChild(wrap);
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+
+    function appendBotTurn(reply, visitedNodes = [], toolsUsed = []) {
+      const wrap = document.createElement("div");
+      wrap.className = "turn-bot";
+
+      const thought = document.createElement("div");
+      thought.className = "thought-line";
+      const uniquePath = visitedNodes.length ? visitedNodes.join(" → ") : "direct";
+      thought.innerHTML = `<span class="thought-sparkle">Graph path</span> <span class="trace-chip">${escapeHtml(uniquePath)}</span>`;
+      wrap.appendChild(thought);
+
+      const card = document.createElement("div");
+      card.className = "report-card";
+
+      const header = document.createElement("div");
+      header.className = "report-header";
+      const isError = visitedNodes.includes("error_handler");
+      const titleLabel = isError ? "Recovery note" : "Research note";
+      const toolChips = toolsUsed.length
+        ? toolsUsed.map((t) => `<span class="pill-badge pill-sky">${escapeHtml(t)}</span>`).join("")
+        : '<span class="pill-badge pill-violet">memory</span>';
+
+      header.innerHTML = `<span class="report-title">${escapeHtml(titleLabel)}</span><div class="report-tools">${toolChips}</div>`;
+
+      const body = document.createElement("div");
+      body.className = "report-body";
+      body.innerHTML = renderMarkdown(reply);
+
+      card.appendChild(header);
+      card.appendChild(body);
+      wrap.appendChild(card);
+      chatLog.appendChild(wrap);
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+
+    function updateSidebar(state, visitedNodes = []) {
+      document.getElementById("st-thread").textContent = state.thread_id || threadId;
+      document.getElementById("st-topic").textContent = state.research_topic || "None yet";
+      document.getElementById("st-iters").textContent = String(state.tool_iterations ?? 0);
+      document.getElementById("st-findings").textContent = String(state.findings_count ?? 0);
+      document.getElementById("st-sources-count").textContent = String((state.sources || []).length);
+
+      document.querySelectorAll(".node-pill").forEach((pill) => {
+        const name = pill.dataset.node;
+        pill.classList.remove("active", "error-active");
+        if (visitedNodes.includes(name)) {
+          pill.classList.add(name === "error_handler" ? "error-active" : "active");
+        }
+      });
+
+      const planList = document.getElementById("plan-list");
+      const plan = state.research_plan || [];
+      planList.innerHTML = plan.length
+        ? plan.map((step) => `<li><span class="plan-dot"></span><span>${escapeHtml(step)}</span></li>`).join("")
+        : '<li><span class="plan-dot"></span><span>Waiting for your first question</span></li>';
+
+      const sourceList = document.getElementById("source-list");
+      const sources = state.sources || [];
+      sourceList.innerHTML = sources.length
+        ? sources.map((s) => {
+            const isWeb = (s.location || "").startsWith("http");
+            const titleHtml = isWeb
+              ? `<a href="${escapeHtml(s.location)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>`
+              : `<div class="source-title">${escapeHtml(s.title)}</div>`;
+            return `<li class="source-item"><div class="source-top"><span class="source-id">[${escapeHtml(s.source_id)}]</span><span class="source-tool">${escapeHtml(s.tool)}</span></div>${titleHtml}<div class="source-loc">${escapeHtml(s.location)}</div></li>`;
+          }).join("")
+        : '<li class="source-empty">Sources you uncover stay pinned on this thread.</li>';
+    }
+
+    async function init() {
+      const healthRes = await fetch("/api/health");
+      const health = await healthRes.json();
+      document.getElementById("mode-badge").textContent = health.llm_mode;
+      document.getElementById("search-badge").textContent = health.search_mode;
+
+      if (!threadId) {
+        const res = await fetch("/api/new", { method: "POST" });
+        const data = await res.json();
+        threadId = data.thread_id;
+        localStorage.setItem("scout_thread_id", threadId);
+      }
+
+      const stateRes = await fetch(`/api/state?thread_id=${encodeURIComponent(threadId)}`);
+      const state = await stateRes.json();
+      updateSidebar(state, []);
+    }
+
+    async function sendQuery(text) {
+      appendUserTurn(text);
+      sendBtn.disabled = true;
+      statusDot.classList.add("busy");
+      statusText.textContent = "Researching";
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, thread_id: threadId }),
+        });
+        const data = await res.json();
+        threadId = data.state.thread_id;
+        localStorage.setItem("scout_thread_id", threadId);
+        updateSidebar(data.state, data.visited_nodes || []);
+        appendBotTurn(data.reply, data.visited_nodes || [], data.state.tools_used_this_turn || []);
+      } catch (err) {
+        appendBotTurn(`### Handled Error Gracefully\nCould not reach local server: ${err}`, ["error_handler"], []);
+      } finally {
+        sendBtn.disabled = false;
+        statusDot.classList.remove("busy");
+        statusText.textContent = "Ready";
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value;
+      input.value = "";
+      sendQuery(text);
+    });
+
+    document.querySelectorAll(".prompt-card").forEach((card) => {
+      card.addEventListener("click", () => sendQuery(card.dataset.q));
+    });
+
+    document.getElementById("new-thread-btn").addEventListener("click", async () => {
+      const res = await fetch("/api/new", { method: "POST" });
+      const data = await res.json();
+      threadId = data.thread_id;
+      localStorage.setItem("scout_thread_id", threadId);
+      chatLog.querySelectorAll(".turn-user, .turn-bot").forEach((el) => el.remove());
+      const hero = document.getElementById("welcome-hero");
+      if (hero) hero.style.display = "block";
+      const stateRes = await fetch(`/api/state?thread_id=${encodeURIComponent(threadId)}`);
+      updateSidebar(await stateRes.json(), []);
+    });
+
+    init();
+  </script>
+</body>
+</html>
